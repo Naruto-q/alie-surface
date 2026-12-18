@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+out/
+out_*/
+_work/
+*.log
+*.dat
+*.bmp
+*.cub
+*.chk
+*.fch
+*.fchk
+*.wfn
+*.molden

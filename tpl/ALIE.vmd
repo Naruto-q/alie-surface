@@ -1,0 +1,42 @@
+# ALIE 着色的分子表面（等值面 rho=__ISO__）
+# make_alie.py 填充占位符后交给 VMD 执行；需要同目录下有
+# density.cub / avglocion.cub / surfanalysis.pdb
+
+color scale method BWR
+color Display Background white
+axes location Off
+display depthcue off
+display projection Orthographic
+light 2 on
+light 3 on
+material change transmode EdgyGlass 1.000000
+
+# VMD 默认把碳画成青色，和 ALIE 蓝色低值区糊在一起；改成灰（与 Multiwfn 官方示例图一致）。
+# 这里改的是 cyan 这个颜色本身，所以表面极小点改用自定义色槽 32（青绿）避免被连累
+color change rgb cyan 0.600000 0.600000 0.600000
+color change rgb 32 0.100000 0.720000 0.750000
+
+# 第一个文件建分子，第二个作为 volume 数据挂到同一分子上（两套网格必须一致）
+mol new density.cub
+mol addfile avglocion.cub
+mol modstyle 0 0 CPK __CPK__ 0.300000 22.000000 22.000000
+mol modcolor 0 0 Name
+
+# 电子密度等值面，按 volume 1（ALIE）着色
+mol addrep 0
+mol modstyle 1 0 Isosurface __ISO__ 0 0 0 1 1
+mol modmaterial 1 0 EdgyGlass
+material change opacity EdgyGlass __OPACITY__
+material change specular EdgyGlass 0.000000
+mol modcolor 1 0 Volume 1
+mol scaleminmax 0 1 __LOW__ __HIGH__
+
+__EXTREMA_BLOCK__
+
+# display resetview 会清空 rotate_matrix，必须放在旋转之前
+display resetview
+__ROTATE__
+__SCALE__
+puts "ALIEVIEW [molinfo 0 get rotate_matrix] | [lindex [lindex [molinfo 0 get scale_matrix] 0] 0] | [molinfo 0 get center]"
+render Tachyon vmdscene.dat
+quit
